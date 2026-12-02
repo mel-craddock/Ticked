@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0A0D12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ticked">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ticked</title>
+<style>
+:root{
+  --bg:#0A0D12; --card:#121821; --card2:#19212C; --line:rgba(255,255,255,.07);
+  --text:#F3F6F9; --muted:#8892A3; --lime:#C8F560; --lime-d:#86DC46; --ink:#0A0D12;
+  --rose:#FF7B8F; --sky:#7CC4FF;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --ease:cubic-bezier(.2,.9,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{min-height:100dvh;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+[hidden]{display:none!important}
+svg{display:block}
+
+/* ---------- Login ---------- */
+.login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) 28px calc(var(--sb) + 24px);overflow:hidden}
+.login .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(200,245,96,.28),transparent 65%);top:-160px;left:50%;transform:translateX(-50%);filter:blur(10px);animation:float 9s ease-in-out infinite}
+.login .glow.b{top:auto;bottom:-260px;background:radial-gradient(circle,rgba(124,196,255,.16),transparent 65%);animation-delay:-4s}
+@keyframes float{50%{transform:translateX(-50%) translateY(30px) scale(1.06)}}
+.login-inner{position:relative;width:100%;max-width:360px;text-align:center;animation:rise .7s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.logo{width:88px;height:88px;border-radius:22px;box-shadow:0 20px 50px -10px rgba(200,245,96,.45),0 0 0 1px rgba(255,255,255,.08);margin-bottom:22px}
+.brand{font-size:44px;font-weight:800;letter-spacing:-.04em}
+.brand span{color:var(--lime)}
+.tag{color:var(--muted);margin:6px 0 34px;font-size:16px}
+.field{display:block;text-align:left;margin-bottom:14px}
+.field>span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 7px 4px}
+.field input{width:100%;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-size:17px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:rgba(200,245,96,.6);box-shadow:0 0 0 4px rgba(200,245,96,.12)}
+.err{color:var(--rose);font-size:14px;min-height:20px;margin:2px 0 10px}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.btn{height:54px;border-radius:16px;font-weight:700;font-size:17px;padding:0 22px;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{width:100%;background:linear-gradient(135deg,#E6FF85,var(--lime-d));color:var(--ink);box-shadow:0 14px 30px -12px rgba(200,245,96,.6)}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn.danger{background:rgba(255,123,143,.12);color:var(--rose)}
+.remember{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--muted);font-size:14px;margin-top:18px}
+.remember input{accent-color:var(--lime);width:18px;height:18px}
+
+/* ---------- App ---------- */
+.app{max-width:520px;margin:0 auto;padding:calc(var(--st) + 14px) 18px calc(var(--sb) + 120px);animation:rise .5s var(--ease) both}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hello{display:flex;align-items:center;gap:12px}
+.hello img{width:40px;height:40px;border-radius:11px}
+.hello small{display:block;color:var(--muted);font-size:13px}
+.hello b{font-size:19px;letter-spacing:-.02em}
+.icon-btn{width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;transition:transform .15s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:20px;height:20px}
+
+.month{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.month-label{text-align:center;padding:6px 14px;border-radius:14px}
+.month-label b{display:block;font-size:26px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.month-label span{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.month-label .now{color:var(--lime);font-weight:600}
+
+.hero{position:relative;border-radius:28px;padding:22px 22px 20px;color:var(--ink);background:linear-gradient(140deg,#EEFF9A 0%,#C8F560 45%,#7FD647 100%);overflow:hidden;box-shadow:0 24px 50px -24px rgba(200,245,96,.55);transition:background .4s}
+.hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-110px;background:rgba(255,255,255,.28)}
+.hero::before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:30px;bottom:-120px;background:rgba(10,13,18,.06)}
+.hero.neg{background:linear-gradient(140deg,#FFC2CB 0%,#FF8FA0 50%,#F2647C 100%);box-shadow:0 24px 50px -24px rgba(255,123,143,.55)}
+.hero>*{position:relative;z-index:1}
+.hero-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;opacity:.75}
+.pill{background:rgba(10,13,18,.1);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;opacity:1}
+.big{font-size:46px;font-weight:800;margin:8px 0 14px;letter-spacing:-.045em;line-height:1}
+.bar{height:8px;border-radius:99px;background:rgba(10,13,18,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--ink);transition:width .7s var(--ease)}
+.hero-sub{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:600;opacity:.75}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 13px 12px;text-align:left;transition:transform .15s}
+.stat small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:600}
+.stat small i{width:7px;height:7px;border-radius:50%}
+.stat b{display:block;font-size:16px;margin-top:6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat em{display:block;font-style:normal;font-size:11px;color:var(--lime);margin-top:3px;font-weight:600}
+button.stat:active{transform:scale(.96)}
+
+.note{display:flex;gap:10px;align-items:flex-start;background:rgba(124,196,255,.08);border:1px solid rgba(124,196,255,.18);color:#BFE0FF;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.4;margin:12px 0 0}
+
+.list h2{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:24px 4px 10px}
+.list h2 span{background:var(--card2);color:var(--text);border-radius:99px;padding:2px 8px;font-size:11px;letter-spacing:0}
+.list ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 16px 12px 12px;transition:transform .15s,opacity .3s}
+.item:active{transform:scale(.985)}
+.check{flex:none;width:40px;height:40px;border-radius:14px;border:2px solid #2A3442;display:grid;place-items:center;transition:all .25s var(--ease)}
+.check svg{width:20px;height:20px;stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .05s var(--ease)}
+.item.paid .check{background:linear-gradient(135deg,#E6FF85,var(--lime-d));border-color:transparent}
+.item.paid .check svg{stroke-dashoffset:0}
+.meta{flex:1;min-width:0}
+.meta b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--muted);font-size:12px}
+.amt{font-weight:700;font-size:16px}
+.item.paid{opacity:.62}
+.item.paid .meta b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.item.just{animation:pop .45s var(--ease)}
+@keyframes pop{40%{transform:scale(1.03)}}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;border:1.5px dashed #232C38;border-radius:20px;font-size:14px;line-height:1.5}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.allpaid{text-align:center;padding:18px;border-radius:20px;background:rgba(200,245,96,.08);color:var(--lime);font-weight:600;font-size:14px}
+
+.fab{position:fixed;right:calc(50% - min(260px,50vw) + 18px);bottom:calc(var(--sb) + 22px);width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#E6FF85,var(--lime-d));color:var(--ink);display:grid;place-items:center;box-shadow:0 18px 36px -10px rgba(200,245,96,.6);transition:transform .2s var(--ease);z-index:20}
+.fab:active{transform:scale(.9) rotate(90deg)}
+.fab svg{width:28px;height:28px}
+
+/* ---------- Sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:50;pointer-events:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#121821;border-radius:28px 28px 0 0;border-top:1px solid var(--line);padding:10px 20px calc(var(--sb) + 22px);transform:translateY(105%);transition:transform .4s var(--ease),visibility 0s .4s;visibility:hidden;max-height:88dvh;overflow:auto}
+.sheet-wrap.open{pointer-events:auto}
+.sheet-wrap.open .sheet{visibility:visible;transition:transform .4s var(--ease)}
+.sheet-wrap.open .scrim{opacity:1}
+.sheet-wrap.open .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:#2A3442;margin:0 auto 16px}
+.sheet h3{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:18px}
+.amt-in{position:relative}
+.amt-in i{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-weight:700}
+.amt-in input{padding-left:40px;font-weight:700}
+.sheet-actions{display:flex;gap:10px;margin-top:20px}
+.sheet-actions .btn.primary{flex:1}
+.toggle{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border-radius:16px;padding:14px 16px;margin-top:4px;font-weight:600}
+.switch{position:relative;width:52px;height:32px;flex:none}
+.switch input{opacity:0;position:absolute;inset:0;z-index:1;margin:0}
+.switch span{position:absolute;inset:0;border-radius:99px;background:#2A3442;transition:background .25s}
+.switch span::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .25s var(--ease)}
+.switch input:checked+span{background:var(--lime-d)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.menu-list{display:flex;flex-direction:column;gap:8px}
+.menu-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card2);border-radius:18px;padding:15px 16px;font-weight:600;font-size:16px}
+.menu-item:active{transform:scale(.98)}
+.menu-item svg{width:22px;height:22px;color:var(--lime)}
+.menu-item.red,.menu-item.red svg{color:var(--rose)}
+.menu-item small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}
+.mrow{display:block;width:100%;text-align:left;background:var(--card2);border-radius:18px;padding:14px 16px;margin-bottom:8px;border:1px solid transparent}
+.mrow.cur{border-color:rgba(200,245,96,.5)}
+.mrow .r1{display:flex;justify-content:space-between;font-weight:700}
+.mrow .r2{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:4px 0 9px}
+.mrow .bar{background:#2A3442;height:6px}
+.mrow .bar i{background:var(--lime)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
+.quick button{background:var(--card2);border-radius:99px;padding:8px 13px;font-size:13px;font-weight:600;color:#C9D1DC}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,20px);background:#F3F6F9;color:var(--ink);padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;transition:all .3s var(--ease);z-index:60;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="login" hidden>
+  <div class="glow"></div><div class="glow b"></div>
+  <div class="login-inner">
+    <img src="icons/icon-192.png" class="logo" alt="Ticked">
+    <h1 class="brand">Ticked<span>.</span></h1>
+    <p class="tag">Every bill, ticked off.</p>
+    <form id="loginForm" autocomplete="on">
+      <label class="field"><span>Username</span><input id="u" autocapitalize="none" autocorrect="off" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input id="p" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="err"></p>
+      <button class="btn primary" type="submit">Sign in</button>
+      <label class="remember"><input type="checkbox" id="remember" checked> Keep me signed in</label>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<main id="app" class="app" hidden>
+  <header class="top">
+    <div class="hello">
+      <img src="icons/icon-192.png" alt="">
+      <div><small id="greet">Hello</small><b>Mel</b></div>
+    </div>
+    <button id="menuBtn" class="icon-btn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+  </header>
+
+  <nav class="month">
+    <button id="prev" class="icon-btn" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="monthLabel" class="month-label"><b id="mName">—</b><span id="mYear"></span></button>
+    <button id="next" class="icon-btn" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+
+  <section id="hero" class="hero">
+    <div class="hero-top"><span>Left in account</span><span class="pill" id="pill">0 of 0 paid</span></div>
+    <div class="big num" id="left">R 0</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="hero-sub"><span id="pct">0% paid</span><span>After all bills: <b id="after" class="num">R 0</b></span></div>
+  </section>
+
+  <section class="stats">
+    <button class="stat" id="incomeBtn"><small><i style="background:var(--sky)"></i>Income</small><b id="income" class="num">R 0</b><em>Tap to edit</em></button>
+    <div class="stat"><small><i style="background:var(--lime)"></i>Paid</small><b id="paid" class="num">R 0</b></div>
+    <div class="stat"><small><i style="background:var(--rose)"></i>To pay</small><b id="due" class="num">R 0</b></div>
+  </section>
+
+  <div id="draftNote" class="note" hidden></div>
+
+  <section class="list">
+    <h2>To pay <span id="dueCount">0</span></h2>
+    <ul id="dueList"></ul>
+    <h2 id="paidHead">Paid <span id="paidCount">0</span></h2>
+    <ul id="paidList"></ul>
+  </section>
+
+  <button id="fab" class="fab" aria-label="Add expense">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</main>
+
+<div id="sheet" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet"><div class="grab"></div><div class="sheet-body"></div></div>
+</div>
+<div id="toast" class="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(() => {
+  // ---------- Config ----------
+  const USERNAME = 'mel';        // checked case-insensitively
+  const PASSWORD = 'MelPaid';
+  const DATA_KEY = 'ticked.data.v1';
+  const AUTH_KEY = 'ticked.auth';
+
+  // ---------- Helpers ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function fmt(n) {
+    n = Math.round((Number(n) || 0) * 100) / 100;
+    const abs = Math.abs(n);
+    const s = abs.toLocaleString('en-ZA', { minimumFractionDigits: abs % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    return (n < 0 ? '−R ' : 'R ') + s;
+  }
+  function parseAmt(v) {
+    let s = String(v || '').replace(/[\sR]/gi, '');
+    if (s.includes(',') && s.includes('.')) s = s.replace(/,/g, '');
+    else s = s.replace(',', '.');
+    const n = parseFloat(s);
+    return isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+  }
+  const monthKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  const shiftKey = (k, n) => { const [y, m] = k.split('-').map(Number); return monthKey(new Date(y, m - 1 + n, 1)); };
+  const keyParts = (k) => { const [y, m] = k.split('-').map(Number); return { y, m: MONTHS[m - 1] }; };
+  const shortDate = (ts) => new Date(ts).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' });
+
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ---------- Data ----------
+  let state;
+  try { state = JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { state = {}; }
+  if (!state.months) state.months = {};
+  let drafts = {};
+  const todayKey = monthKey(new Date());
+  let cur = todayKey;
+  let justId = null;
+
+  const save = () => localStorage.setItem(DATA_KEY, JSON.stringify(state));
+
+  // A month that doesn't exist yet is a "draft" copied from the latest earlier month.
+  // It is only saved once you change something.
+  function priorKey(key) { return Object.keys(state.months).filter((k) => k < key).sort().pop(); }
+  function view(key = cur) {
+    if (state.months[key]) return state.months[key];
+    if (drafts[key]) return drafts[key];
+    const pk = priorKey(key), p = pk && state.months[pk];
+    drafts[key] = {
+      income: p ? p.income : 0,
+      items: p ? p.items.map((i) => ({ id: uid(), name: i.name, amount: i.amount, paid: false })) : []
+    };
+    return drafts[key];
+  }
+  function commit(m) {
+    state.months[cur] = m;
+    drafts = {};
+    save(); render();
+  }
+  function totals(m) {
+    const total = m.items.reduce((a, i) => a + i.amount, 0);
+    const paid = m.items.filter((i) => i.paid).reduce((a, i) => a + i.amount, 0);
+    return { total, paid, due: total - paid, left: m.income - paid, after: m.income - total,
+      count: m.items.length, paidCount: m.items.filter((i) => i.paid).length };
+  }
+
+  // ---------- Animated number ----------
+  function tween(el, to) {
+    const from = el._v ?? to; el._v = to;
+    if (from === to) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), d = 600;
+    cancelAnimationFrame(el._raf);
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1) el._raf = requestAnimationFrame(step);
+    };
+    el._raf = requestAnimationFrame(step);
+  }
+
+  // ---------- Render ----------
+  function itemHTML(i) {
+    return `<li class="item ${i.paid ? 'paid' : ''} ${i.id === justId ? 'just' : ''}" data-id="${i.id}">
+      <button class="check" data-act="toggle" aria-label="${i.paid ? 'Mark unpaid' : 'Mark paid'}">${CHECK}</button>
+      <div class="meta"><b>${esc(i.name)}</b><small>${i.paid ? 'Paid' + (i.paidAt ? ' · ' + shortDate(i.paidAt) : '') : 'Not paid yet'}</small></div>
+      <span class="amt num">${fmt(i.amount)}</span></li>`;
+  }
+
+  function render() {
+    const m = view(), t = totals(m), { y, m: mn } = keyParts(cur);
+    $('#mName').textContent = mn;
+    $('#mYear').innerHTML = cur === todayKey ? `${y} · <span class="now">This month</span>` : String(y);
+
+    $('#hero').classList.toggle('neg', t.left < 0);
+    tween($('#left'), t.left);
+    $('#after').textContent = fmt(t.after);
+    $('#pill').textContent = `${t.paidCount} of ${t.count} paid`;
+    const pct = t.total ? Math.round((t.paid / t.total) * 100) : 0;
+    $('#barFill').style.width = pct + '%';
+    $('#pct').textContent = pct + '% paid';
+    $('#income').textContent = fmt(m.income);
+    $('#paid').textContent = fmt(t.paid);
+    $('#due').textContent = fmt(t.due);
+
+    const due = m.items.filter((i) => !i.paid);
+    const paid = m.items.filter((i) => i.paid).sort((a, b) => (b.paidAt || 0) - (a.paidAt || 0));
+    $('#dueCount').textContent = due.length;
+    $('#paidCount').textContent = paid.length;
+
+    if (!m.items.length) {
+      $('#dueList').innerHTML = `<li class="empty"><b>No expenses yet</b>Tap <b style="display:inline;color:var(--lime)">+</b> to add rent, car, insurance…<br>Next month copies this list automatically.</li>`;
+    } else if (!due.length) {
+      $('#dueList').innerHTML = `<li class="allpaid">🎉 Everything is paid for ${mn}!</li>`;
+    } else {
+      $('#dueList').innerHTML = due.map(itemHTML).join('');
+    }
+    $('#paidList').innerHTML = paid.map(itemHTML).join('');
+    $('#paidHead').hidden = !paid.length;
+
+    const note = $('#draftNote');
+    if (!state.months[cur] && m.items.length) {
+      const pk = keyParts(priorKey(cur));
+      note.innerHTML = `<span>📋</span><span>Copied your list from ${pk.m} ${pk.y}. It saves as soon as you tick or change something.</span>`;
+      note.hidden = false;
+    } else note.hidden = true;
+
+    justId = null;
+  }
+
+  // ---------- Sheet ----------
+  function sheet(html) {
+    const w = $('#sheet'); $('.sheet-body', w).innerHTML = html;
+    $('.sheet', w).scrollTop = 0; w.classList.add('open');
+    return $('.sheet-body', w);
+  }
+  function closeSheet() { document.activeElement?.blur(); $('#sheet').classList.remove('open'); }
+  $('#sheet .scrim').addEventListener('click', closeSheet);
+
+  const QUICK = ['Rent', 'Bond', 'Car payment', 'Insurance', 'Medical aid', 'Electricity', 'Wi‑Fi', 'Cellphone', 'Groceries', 'Fuel', 'Streaming', 'Savings'];
+
+  function editItem(id) {
+    const m = view(), it = id ? m.items.find((i) => i.id === id) : null;
+    const b = sheet(`
+      <h3>${it ? 'Edit expense' : 'New expense'}</h3>
+      <label class="field"><span>Name</span><input id="fName" value="${esc(it ? it.name : '')}" placeholder="e.g. Rent" autocomplete="off" autocapitalize="sentences"></label>
+      ${it ? '' : `<div class="quick">${QUICK.map((q) => `<button type="button">${q}</button>`).join('')}</div>`}
+      <label class="field"><span>Amount</span><div class="amt-in"><i>R</i><input id="fAmt" inputmode="decimal" value="${it ? it.amount : ''}" placeholder="0.00" autocomplete="off"></div></label>
+      ${it ? `<label class="toggle">Paid this month<span class="switch"><input type="checkbox" id="fPaid" ${it.paid ? 'checked' : ''}><span></span></span></label>` : ''}
+      <div class="sheet-actions">
+        ${it ? '<button class="btn danger" id="fDel">Delete</button>' : '<button class="btn ghost" id="fCancel">Cancel</button>'}
+        <button class="btn primary" id="fSave">${it ? 'Save' : 'Add expense'}</button>
+      </div>`);
+    const nameI = $('#fName', b), amtI = $('#fAmt', b);
+    if (!it) nameI.focus();
+    b.querySelectorAll('.quick button').forEach((q) => q.addEventListener('click', () => { nameI.value = q.textContent; amtI.focus(); }));
+    $('#fCancel', b)?.addEventListener('click', closeSheet);
+    $('#fDel', b)?.addEventListener('click', () => {
+      if (!confirm(`Delete "${it.name}" from ${keyParts(cur).m}?`)) return;
+      m.items = m.items.filter((i) => i.id !== id); closeSheet(); commit(m); toast('Expense deleted');
+    });
+    const submit = () => {
+      const name = nameI.value.trim(), amount = parseAmt(amtI.value);
+      if (!name) { nameI.focus(); nameI.parentElement.classList.add('shake'); setTimeout(() => nameI.parentElement.classList.remove('shake'), 500); return; }
+      if (isNaN(amount) || amount < 0) { amtI.focus(); amtI.closest('.field').classList.add('shake'); setTimeout(() => amtI.closest('.field').classList.remove('shake'), 500); return; }
+      if (it) {
+        const paid = $('#fPaid', b).checked;
+        Object.assign(it, { name, amount });
+        if (paid !== it.paid) { it.paid = paid; it.paidAt = paid ? Date.now() : null; }
+      } else m.items.push({ id: uid(), name, amount, paid: false });
+      closeSheet(); commit(m); toast(it ? 'Saved' : 'Expense added');
+    };
+    $('#fSave', b).addEventListener('click', submit);
+    amtI.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+    nameI.addEventListener('keydown', (e) => { if (e.key === 'Enter') amtI.focus(); });
+  }
+
+  function editIncome() {
+    const m = view(), { m: mn, y } = keyParts(cur);
+    const b = sheet(`
+      <h3>Income · ${mn} ${y}</h3>
+      <label class="field"><span>Amount in your account this month</span><div class="amt-in"><i>R</i><input id="fInc" inputmode="decimal" value="${m.income || ''}" placeholder="0.00" autocomplete="off"></div></label>
+      <div class="sheet-actions"><button class="btn ghost" id="iCancel">Cancel</button><button class="btn primary" id="iSave">Save income</button></div>`);
+    const inp = $('#fInc', b); inp.focus(); inp.select();
+    const submit = () => {
+      const v = parseAmt(inp.value);
+      if (isNaN(v)) { inp.closest('.field').classList.add('shake'); setTimeout(() => inp.closest('.field').classList.remove('shake'), 500); return; }
+      m.income = v; closeSheet(); commit(m); toast('Income updated');
+    };
+    $('#iSave', b).addEventListener('click', submit);
+    $('#iCancel', b).addEventListener('click', closeSheet);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  }
+
+  function monthsSheet() {
+    const keys = new Set(Object.keys(state.months)); keys.add(cur); keys.add(todayKey);
+    const rows = [...keys].sort().reverse().map((k) => {
+      const m = state.months[k] || view(k), t = totals(m), { m: mn, y } = keyParts(k);
+      const pct = t.total ? Math.round((t.paid / t.total) * 100) : 0;
+      return `<button class="mrow ${k === cur ? 'cur' : ''}" data-k="${k}">
+        <div class="r1"><span>${mn} ${y}${k === todayKey ? ' <span style="color:var(--lime);font-size:12px">• now</span>' : ''}</span><span class="num">${fmt(t.left)}</span></div>
+        <div class="r2"><span>${t.paidCount}/${t.count} paid · income ${fmt(m.income)}</span><span>${state.months[k] ? 'left' : 'not started'}</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div></button>`;
+    }).join('');
+    const b = sheet(`<h3>Your months</h3>${rows}`);
+    b.querySelectorAll('.mrow').forEach((r) => r.addEventListener('click', () => { cur = r.dataset.k; closeSheet(); render(); }));
+  }
+
+  function menuSheet() {
+    const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const b = sheet(`
+      <h3>Menu</h3>
+      <div class="menu-list">
+        <button class="menu-item" data-a="months">${ico('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span>All months<small>Jump to any month and see totals</small></span></button>
+        <button class="menu-item" data-a="today">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span>Go to this month</span></button>
+        <button class="menu-item" data-a="untick">${ico('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>')}<span>Untick all for ${keyParts(cur).m}</span></button>
+        <button class="menu-item" data-a="export">${ico('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>')}<span>Back up data<small>Save a copy to Files / iCloud</small></span></button>
+        <button class="menu-item" data-a="import">${ico('<path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/>')}<span>Restore from backup</span></button>
+        <button class="menu-item red" data-a="logout">${ico('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>')}<span>Log out</span></button>
+      </div>`);
+    b.querySelectorAll('.menu-item').forEach((btn) => btn.addEventListener('click', () => {
+      const a = btn.dataset.a;
+      if (a === 'months') return monthsSheet();
+      closeSheet();
+      if (a === 'today') { cur = todayKey; render(); }
+      if (a === 'untick') { const m = view(); m.items.forEach((i) => { i.paid = false; i.paidAt = null; }); commit(m); toast('All unticked'); }
+      if (a === 'export') exportData();
+      if (a === 'import') $('#importFile').click();
+      if (a === 'logout') { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(AUTH_KEY); showLogin(); }
+    }));
+  }
+
+  async function exportData() {
+    const json = JSON.stringify({ app: 'ticked', version: 1, exported: new Date().toISOString(), ...state }, null, 2);
+    const name = `ticked-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([json], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Ticked backup' }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); toast('Backup downloaded');
+  }
+
+  $('#importFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data.months || typeof data.months !== 'object') throw 0;
+      if (!confirm('Replace all current data with this backup?')) return;
+      state = { months: data.months }; drafts = {}; save(); render(); toast('Backup restored');
+    } catch { alert("That file doesn't look like a Ticked backup."); }
+  });
+
+  // ---------- Events ----------
+  function onListClick(e) {
+    const li = e.target.closest('.item'); if (!li) return;
+    const m = view(), it = m.items.find((i) => i.id === li.dataset.id); if (!it) return;
+    if (e.target.closest('[data-act="toggle"]')) {
+      it.paid = !it.paid; it.paidAt = it.paid ? Date.now() : null; justId = it.id;
+      commit(m);
+      if (it.paid) toast(`${it.name} ticked off ✓`);
+    } else editItem(it.id);
+  }
+  $('#dueList').addEventListener('click', onListClick);
+  $('#paidList').addEventListener('click', onListClick);
+  $('#fab').addEventListener('click', () => editItem(null));
+  $('#incomeBtn').addEventListener('click', editIncome);
+  $('#menuBtn').addEventListener('click', menuSheet);
+  $('#monthLabel').addEventListener('click', monthsSheet);
+  $('#prev').addEventListener('click', () => { cur = shiftKey(cur, -1); render(); });
+  $('#next').addEventListener('click', () => { cur = shiftKey(cur, 1); render(); });
+
+  // Swipe left/right on the summary card to change month
+  let sx = 0, sy = 0;
+  const hero = $('#hero');
+  hero.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  hero.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { cur = shiftKey(cur, dx < 0 ? 1 : -1); render(); }
+  }, { passive: true });
+
+  // ---------- Auth ----------
+  function greet() {
+    const h = new Date().getHours();
+    $('#greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  }
+  function showLogin() {
+    $('#app').hidden = true; $('#login').hidden = false;
+    $('#u').value = ''; $('#p').value = ''; $('#err').textContent = '';
+  }
+  function showApp() {
+    $('#login').hidden = true; $('#app').hidden = false;
+    greet(); cur = todayKey; render();
+  }
+  $('#loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const u = $('#u').value.trim().toLowerCase(), p = $('#p').value;
+    if (u === USERNAME && p === PASSWORD) {
+      ($('#remember').checked ? localStorage : sessionStorage).setItem(AUTH_KEY, '1');
+      document.activeElement?.blur(); showApp();
+    } else {
+      $('#err').textContent = 'Incorrect username or password';
+      const f = $('#loginForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+      $('#p').value = '';
+    }
+  });
+
+  if (localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY)) showApp(); else showLogin();
+
+  // ---------- PWA ----------
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+})();
+</script>
+</body>
+</html>
